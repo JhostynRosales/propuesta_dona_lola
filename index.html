@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doña Lola | Restaurante Gastrotaberna</title>
+    
+    <!-- Google Fonts para tipografía refinada -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==========================================================================
+           VARIABLES DE DISEÑO
+           ========================================================================== */
+        :root {
+            --bg-color: #0d0d0f; /* Antracita muy oscuro, casi negro */
+            --text-main: #f5f5f5; /* Blanco suave */
+            --text-muted: #9e9e9e; /* Gris elegante para subtítulos */
+            --gold-accent: #c5a880; /* Dorado refinado */
+            --gold-accent-hover: #d6b991; /* Dorado más claro para interacciones */
+            
+            --font-title: 'Playfair Display', serif;
+            --font-text: 'Inter', sans-serif;
+        }
+
+        /* ==========================================================================
+           RESETEO Y ESTILOS GLOBALES
+           ========================================================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-text);
+            line-height: 1.6;
+            overflow-x: hidden; /* Evita scroll horizontal indeseado */
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px; /* Espaciado lateral pensado para móvil */
+        }
+
+        /* ==========================================================================
+           SECCIÓN HERO
+           ========================================================================== */
+        .hero {
+            height: 100vh;
+            min-height: 600px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            /* Degradado radial sutil de fondo para dar profundidad */
+            background: radial-gradient(circle at center, rgba(30,30,35,0.6) 0%, var(--bg-color) 80%);
+        }
+
+        .hero__content {
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hero__title {
+            font-family: var(--font-title);
+            font-size: clamp(3rem, 10vw, 5.5rem); /* Tipografía fluida: crece en desktop */
+            font-weight: 600;
+            letter-spacing: 1px;
+            line-height: 1.1;
+            margin-bottom: 1.2rem;
+            /* Se oculta por defecto para que GSAP controle su entrada */
+            opacity: 0; 
+            visibility: hidden;
+        }
+
+        .hero__title span {
+            display: block;
+            font-size: 0.55em;
+            font-weight: 400;
+            color: var(--gold-accent);
+            font-style: italic;
+            margin-top: 10px;
+        }
+
+        .hero__subtitle {
+            font-size: clamp(1rem, 4vw, 1.2rem);
+            color: var(--text-muted);
+            font-weight: 300;
+            max-width: 500px;
+            margin: 0 auto 3rem auto;
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .hero__btn {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .btn-gold {
+            display: inline-block;
+            background-color: transparent;
+            color: var(--gold-accent);
+            font-family: var(--font-text);
+            font-weight: 500;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            padding: 16px 32px;
+            border: 1px solid var(--gold-accent);
+            border-radius: 2px; /* Bordes rectos sutiles para más elegancia */
+            cursor: pointer;
+            text-decoration: none;
+            transition: background-color 0.4s ease, color 0.4s ease;
+        }
+
+        .btn-gold:hover {
+            background-color: var(--gold-accent);
+            color: var(--bg-color);
+        }
+
+        /* Línea decorativa inferior en el hero */
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 1px;
+            height: 80px;
+            background: linear-gradient(to bottom, var(--gold-accent), transparent);
+            opacity: 0.6;
+        }
+
+        /* ==========================================================================
+           SECCIÓN ESPECIALIDADES
+           ========================================================================== */
+        .specialties {
+            padding: 100px 0 120px 0;
+            background-color: var(--bg-color);
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-title {
+            font-family: var(--font-title);
+            font-size: clamp(2rem, 6vw, 2.8rem);
+            color: var(--gold-accent);
+            margin-bottom: 15px;
+            font-style: italic;
+            font-weight: 400;
+        }
+
+        .section-subtitle {
+            color: var(--text-muted);
+            font-size: 1rem;
+            font-weight: 300;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .dishes-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        /* En pantallas más grandes (Tablets en adelante), pasa a diseño de cuadrícula */
+        @media (min-width: 768px) {
+            .dishes-grid {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 40px;
+            }
+        }
+
+        .dish-card {
+            background-color: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(197, 168, 128, 0.15);
+            border-radius: 12px;
+            padding: 24px 24px 32px 24px;
+            text-align: center;
+            width: 100%;
+            max-width: 360px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .dish-img-container {
+            width: 100%;
+            height: 220px;
+            margin-bottom: 24px;
+            border-radius: 12px;
+            overflow: hidden;
+            background-color: #1a1a1c;
+        }
+
+        .dish-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.9) contrast(1.1);
+        }
+
+        .dish-title {
+            font-family: var(--font-title);
+            font-size: 1.4rem;
+            color: var(--gold-accent);
+            margin-bottom: 16px;
+            font-weight: 400;
+        }
+
+        .dish-desc {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 0;
+            font-weight: 300;
+        }
+
+        .dish-price {
+            color: var(--gold-accent);
+            font-weight: 500;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+        }
+
+        /* ==========================================================================
+           SECCIÓN RESERVAS
+           ========================================================================== */
+        .reservations {
+            padding: 80px 0 120px 0;
+            background: linear-gradient(to bottom, var(--bg-color), rgba(30,30,35,0.8));
+            text-align: center;
+            border-top: 1px solid rgba(197, 168, 128, 0.1);
+        }
+
+        .reservations .section-title {
+            margin-bottom: 20px;
+        }
+
+        .reservations .section-subtitle {
+            margin-bottom: 40px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            text-transform: none;
+        }
+
+        /* ==========================================================================
+           FOOTER / LOCALIZACIÓN
+           ========================================================================== */
+        .footer-location {
+            padding: 60px 0 80px 0;
+            background-color: #08080a;
+            text-align: center;
+            border-top: 1px solid rgba(197, 168, 128, 0.1);
+        }
+
+        .footer-title {
+            font-family: var(--font-title);
+            font-size: 1.5rem;
+            color: var(--gold-accent);
+            margin-bottom: 25px;
+            font-weight: 400;
+        }
+
+        .location-link {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: var(--text-muted);
+            transition: transform 0.3s ease, color 0.3s ease;
+            cursor: pointer;
+        }
+
+        .location-link:hover {
+            transform: translateY(-5px);
+            color: var(--gold-accent);
+        }
+
+        .location-link:hover .footer-text {
+            color: var(--text-main);
+        }
+
+        .map-icon {
+            color: var(--gold-accent);
+            margin-bottom: 12px;
+            width: 36px;
+            height: 36px;
+        }
+
+        .footer-text {
+            font-size: 1.05rem;
+            margin-bottom: 8px;
+            transition: color 0.3s ease;
+        }
+
+        .location-cta {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--gold-accent);
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.3s ease;
+        }
+
+        .location-link:hover .location-cta {
+            border-bottom: 1px solid var(--gold-accent);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========================================================================
+         HTML: HERO
+         ======================================================================== -->
+    <header class="hero" id="inicio">
+        <div class="container hero__content">
+            <h1 class="hero__title">
+                Doña Lola 
+                <span>Gastrotaberna</span>
+            </h1>
+            <p class="hero__subtitle">Gastrotaberna & Cocina de Autor en el Ensanche de Vallecas. Sabores tradicionales con un toque de vanguardia.</p>
+            <a href="#carta" class="btn-gold hero__btn">Ver Carta Interactiva</a>
+        </div>
+    </header>
+
+    <!-- ========================================================================
+         HTML: ESPECIALIDADES
+         ======================================================================== -->
+    <section class="specialties" id="carta">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Especialidades</h2>
+                <p class="section-subtitle">Pequeños bocados, grandes emociones</p>
+            </div>
+
+            <div class="dishes-grid">
+                <!-- Plato 1 -->
+                <article class="dish-card">
+                    <div class="dish-img-container">
+                        <img src="https://lh3.googleusercontent.com/gps-cs-s/APNQkAEbkV8vjfsLNNzL0lnvzNONZNhYNx1tu1xXPxp9zHDd6JrpmQO0qZfFRysFyU4pYjAblIbLZSiSUsgvSw8veEcnFT-VO6qHNO5G_KL4T3PwI7LLGTqoIuNn-PXNcsml5uvAAilS=s1360-w1360-h1020-rw" alt="Pulpo a la Brasa" class="dish-img">
+                    </div>
+                    <h3 class="dish-title">Pulpo a la Brasa</h3>
+                    <p class="dish-desc">Pata de pulpo tostada a la brasa, acompañada de una suave parmentier de patata trufada y un toque de pimentón de la Vera.</p>
+                </article>
+                
+                <!-- Plato 2 -->
+                <article class="dish-card">
+                    <div class="dish-img-container">
+                        <img src="https://lh3.googleusercontent.com/gps-cs-s/APNQkAFreamO8tsTN-3FFw5EqXbeoK5vXaZGNmT9ULYEeaYMQ8KpO3DT2OkaonPv2oD9DycQGpPu-H74eTA8eIVr_mrOMvbJTqH4AraU-iw1R3Qv4zvtQl47aJRb3-c52yalear40pZ-=s1360-w1360-h1020-rw" alt="Tartar de Atún" class="dish-img">
+                    </div>
+                    <h3 class="dish-title">Tartar de Atún</h3>
+                    <p class="dish-desc">Atún rojo marinado, servido sobre una base de aguacate maduro, con un aliño cítrico y ligeros toques de sésamo.</p>
+                </article>
+
+                <!-- Plato 3 -->
+                <article class="dish-card">
+                    <div class="dish-img-container">
+                        <img src="https://lh3.googleusercontent.com/gps-cs-s/APNQkAGPNO7bNyHPCdt72u9sAxDoCyxISos8dvsoYxIzDatUU2gWUrzzFgfFL0beOxTNtsCu7ue_KirXa1S2q3UJVETsQVEwZ9Kp_X9qfusFAff6Z5MQpWhXyan7ZOMQa-JR4WiD1BnW=s1360-w1360-h1020-rw" alt="Tortilla de Patatas" class="dish-img">
+                    </div>
+                    <h3 class="dish-title">Tortilla de Patatas</h3>
+                    <p class="dish-desc">Nuestra clásica tortilla, dorada por fuera, jugosa por dentro y elaborada con el punto perfecto de cebolla caramelizada.</p>
+                </article>
+
+                <!-- Plato 4 -->
+                <article class="dish-card">
+                    <div class="dish-img-container">
+                        <img src="https://lh3.googleusercontent.com/gps-cs-s/APNQkAE0OH32rlBAwrZ_VhhJLqUzLtSB1_SO2sBMs0P0BpppkJ1U_1Yc-IFWGETTayvhmw46ptNXxBPdn3nenwsZFEvClGW7f92jN9PuI3tsoZ0RElvGlDCNyT_ns2cn9r98NzImlQtzCQ=s1360-w1360-h1020-rw" alt="Pollo Tikka Massala" class="dish-img">
+                    </div>
+                    <h3 class="dish-title">Pollo Tikka Massala</h3>
+                    <p class="dish-desc">Un viaje a la India: dados de pollo marinados, con una salsa cremosa, ligeramente especiada y llena de matices exóticos.</p>
+                </article>
+
+                <!-- Plato 5 -->
+                <article class="dish-card">
+                    <div class="dish-img-container">
+                        <img src="https://lh3.googleusercontent.com/gps-cs-s/APNQkAE6a78bWXPFydmKcgDIIVSh7Td3CfVq-2817q5F1P_J_9wAWwMG0eHR-in1DfbTS4XAvIaNt2ZP8d1dHkUwQMjOTfR31RmK14-90vWaQ6PXJXsyj8u98DAXLpG32rHGm8mGvJ6O=s1360-w1360-h1020-rw" alt="Croquetas de Torrezno" class="dish-img">
+                    </div>
+                    <h3 class="dish-title">Croquetas de Torrezno</h3>
+                    <p class="dish-desc">Nuestras croquetas más atrevidas. Interior súper cremoso e intenso, coronadas con pequeños crujientes de torrezno.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================================
+         HTML: RESERVAS
+         ======================================================================== -->
+    <section class="reservations" id="reservas">
+        <div class="container">
+            <h2 class="section-title reserva-title">¿Preparamos tu mesa?</h2>
+            <p class="section-subtitle reserva-subtitle">Asegura tu sitio para comer o cenar este fin de semana. Reserva online de forma inmediata.</p>
+            <a href="https://wa.me/34681140528?text=Hola,%20me%20gustaría%20reservar%20una%20mesa" target="_blank" rel="noopener noreferrer" class="btn-gold reserva-btn">Reservar Mesa Ahora</a>
+        </div>
+    </section>
+
+    <!-- ========================================================================
+         HTML: FOOTER / LOCALIZACIÓN
+         ======================================================================== -->
+    <footer class="footer-location" id="localizacion">
+        <div class="container">
+            <h3 class="footer-title">Dónde Encontrarnos</h3>
+            <a href="https://maps.app.goo.gl/6Yt66pv5KWNd5xaA6?g_st=ac" target="_blank" rel="noopener noreferrer" class="location-link">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="map-icon"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                <p class="footer-text">Ensanche de Vallecas, Madrid</p>
+                <span class="location-cta">Abrir en Google Maps</span>
+            </a>
+        </div>
+    </footer>
+
+    <!-- ========================================================================
+         SCRIPTS: GSAP Y SCROLLTRIGGER
+         ======================================================================== -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+    <script>
+        // 1. Registramos el plugin ScrollTrigger para que GSAP lo pueda usar
+        gsap.registerPlugin(ScrollTrigger);
+
+        // =======================================================
+        // ANIMACIÓN DE ENTRADA (HERO) AL CARGAR LA PÁGINA
+        // =======================================================
+        
+        // Creamos una línea de tiempo para secuenciar las animaciones fácilmente
+        const heroTl = gsap.timeline({ 
+            defaults: { ease: "power3.out" } // Un ease suave y elegante por defecto
+        });
+
+        // Hacemos que los elementos sean visibles de golpe justo antes de animarlos 
+        // para evitar que se vea contenido parpadeando en la carga pura.
+        gsap.set([".hero__title", ".hero__subtitle", ".hero__btn"], { autoAlpha: 1 });
+
+        heroTl.from(".hero__title", {
+            y: 40,           // Empieza 40px más abajo
+            opacity: 0,      // Empieza transparente
+            duration: 1.2,   // Dura 1.2 segundos
+            delay: 0.3       // Espera un poco al cargar la página
+        })
+        .from(".hero__subtitle", {
+            y: 20,
+            opacity: 0,
+            duration: 1
+        }, "-=0.8") // El "-=0.8" hace que esta animación empiece 0.8s ANTES de que termine la anterior (solapamiento fluido)
+        .from(".hero__btn", {
+            y: 20,
+            opacity: 0,
+            duration: 1,
+            // Cuando termina de entrar el botón, activamos su animación de "pulso" infinito
+            onComplete: () => {
+                gsap.to(".hero__btn", {
+                    scale: 1.03,                           // Escala un 3% extra
+                    boxShadow: "0 0 20px rgba(197, 168, 128, 0.3)", // Leve brillo exterior dorado
+                    duration: 1.5,                         // Tarda 1.5s en agrandarse
+                    repeat: -1,                            // -1 significa que se repite para siempre
+                    yoyo: true,                            // Vuelve a su estado original fluidamente
+                    ease: "sine.inOut"                     // Curva sinusoidal perfecta para un efecto respiración
+                });
+            }
+        }, "-=0.8");
+
+
+        // =======================================================
+        // ANIMACIÓN DE LOS PLATOS AL HACER SCROLL (MOBILE & DESKTOP)
+        // =======================================================
+        
+        // Guardamos todas las tarjetas en un array de utilidades de GSAP
+        const dishes = gsap.utils.toArray('.dish-card');
+
+        // Configuramos ScrollTrigger para el título de la sección Especialidades
+        gsap.from(".specialties .section-title, .specialties .section-subtitle", {
+            scrollTrigger: {
+                trigger: ".specialties",
+                start: "top 80%",
+            },
+            y: 30,
+            opacity: 0,
+            duration: 1,
+            stagger: 0.2,
+            ease: "power2.out"
+        });
+
+        // Animación para la sección de Reservas
+        gsap.from(".reserva-title, .reserva-subtitle, .reserva-btn", {
+            scrollTrigger: {
+                trigger: ".reservations",
+                start: "top 85%",
+            },
+            y: 30,
+            opacity: 0,
+            duration: 1,
+            stagger: 0.2,
+            ease: "power2.out"
+        });
+
+        // Animación para el Footer de Localización
+        gsap.from(".footer-title, .location-link", {
+            scrollTrigger: {
+                trigger: ".footer-location",
+                start: "top 90%",
+            },
+            y: 20,
+            opacity: 0,
+            duration: 1,
+            stagger: 0.2,
+            ease: "power2.out"
+        });
+
+        // Iteramos sobre cada tarjeta de especialidad
+        dishes.forEach((dish, index) => {
+            const img = dish.querySelector('.dish-img');
+            
+            // Creamos una línea de tiempo para la tarjeta y su contenido
+            const cardTl = gsap.timeline({
+                scrollTrigger: {
+                    trigger: dish, // Cada tarjeta acciona su propia animación al llegar
+                    start: "top 85%", // Inicia cuando el 85% de la pantalla alcanza la parte superior de la tarjeta
+                    toggleActions: "play none none reverse", // Se reproduce al bajar y retrocede sutilmente si subes rápidamente
+                }
+            });
+
+            // Animamos la tarjeta en sí (entrando de abajo arriba)
+            cardTl.from(dish, {
+                y: 50,
+                opacity: 0,
+                duration: 0.6,
+                ease: "power2.out"
+            })
+            // Animamos la imagen con un efecto de zoom suave al aparecer (Efecto Wow)
+            .fromTo(img, 
+                { scale: 1.15, opacity: 0 },
+                {
+                    scale: 1,
+                    opacity: 1,
+                    duration: 1.5,
+                    ease: "power2.out"
+                }, 
+                "-=0.4" // Se solapa con la aparición de la tarjeta
+            );
+        });
+    </script>
+</body>
+</html>
